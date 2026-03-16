@@ -7,9 +7,10 @@ const notFoundHandler = require('./src/middlewares/notFoundHandler')
 const { apiRateLimiter } = require('./src/middlewares/rateLimiter')
 const appRouter = require('./src/routes')
 const corsOptions = require('./src/configs/cors')
+const { DEFAULT_PORT } = require('./src/configs/constants')
 
 const app = express()
-const port = process.env.PORT || 3000
+const port = DEFAULT_PORT
 
 app.use(cors(corsOptions))
 app.use(express.json())

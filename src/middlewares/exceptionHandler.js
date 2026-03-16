@@ -1,5 +1,5 @@
 const exceptionHandler = (err, _, res, __) => {
-  res.error(500, err.message, err)
+  res.error(err.message, 500, err)
 }
 
 module.exports = exceptionHandler

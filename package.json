@@ -5,13 +5,15 @@
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.18.2"
+    "mysql2": "^3.18.2",
+    "nodemailer": "^8.0.2"
   },
   "name": "test-api",
   "version": "1.0.0",
   "type": "commonjs",
   "scripts": {
     "dev": "node --watch server",
+    "queue": "node queue",
     "start": "node server"
   }
 }

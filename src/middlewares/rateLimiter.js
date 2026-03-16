@@ -1,3 +1,5 @@
+const { HTTP_CODE } = require('../configs/constants')
+
 const createRateLimiter = ({ windowMS, maxRequest, message }) => {
   // data structure: ip --> { count, resetTime }
   const rateLimitMap = new Map()
@@ -14,7 +16,9 @@ const createRateLimiter = ({ windowMS, maxRequest, message }) => {
       record.count += 1
     }
 
-    if (record.count > maxRequest) return res.error(429, message)
+    if (record.count > maxRequest) {
+      return res.error(message, HTTP_CODE.TOO_MANY_REQUESTS)
+    }
 
     if (rateLimitMap.size > 10000) {
       const now = Date.now()

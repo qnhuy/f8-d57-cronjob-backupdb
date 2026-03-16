@@ -3,14 +3,14 @@ const { base64Encode } = require('./transcoder')
 
 class JWT {
   sign(payload, secret) {
-    const header = base64Encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
+    const encodedHeader = base64Encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
     const encodedPayload = base64Encode(JSON.stringify(payload))
 
     const hmac = crypto.createHmac('sha256', secret)
-    hmac.update(`${header}.${encodedPayload}`)
+    hmac.update(`${encodedHeader}.${encodedPayload}`)
 
     const signature = hmac.digest('base64url')
-    const token = `${header}.${encodedPayload}.${signature}`
+    const token = `${encodedHeader}.${encodedPayload}.${signature}`
 
     return token
   }

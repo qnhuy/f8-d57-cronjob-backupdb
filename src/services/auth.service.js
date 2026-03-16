@@ -1,31 +1,37 @@
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcrypt')
 const userModel = require('../models/user.model')
-const { secret } = require('../configs/jwt')
-const { TOKEN_EXPIRES, REFRESH_TOKEN_EXPIRES } = require('../constants')
+const { authSecret, verifyEmailSecret } = require('../configs/jwt')
+const { BCRYPT_SALT_ROUNDS, TOKEN } = require('../configs/constants')
 const { createRandomString } = require('../utils/string')
-const saltRounds = 10
 
 class AuthService {
   async getTokenInfo(userId) {
-    const accessToken = jwt.sign({ sub: userId }, secret, {
-      expiresIn: `${TOKEN_EXPIRES}ms`,
+    const accessToken = jwt.sign({ sub: userId }, authSecret, {
+      expiresIn: `${TOKEN.EXPIRES}ms`,
     })
     const refreshToken = createRandomString()
-    const refreshExpires = new Date(Date.now() + REFRESH_TOKEN_EXPIRES)
-
+    const refreshExpires = new Date(Date.now() + TOKEN.REFRESH_EXPIRES)
     await userModel.updateRefreshToken(userId, refreshToken, refreshExpires)
 
     return {
       access_token: accessToken,
-      access_token_expires: TOKEN_EXPIRES,
+      access_token_expires: TOKEN.EXPIRES,
       refresh_token: refreshToken,
-      refresh_token_expires: REFRESH_TOKEN_EXPIRES,
+      refresh_token_expires: TOKEN.REFRESH_EXPIRES,
     }
   }
 
+  createToken(payload, options) {
+    return jwt.sign(payload, verifyEmailSecret, options)
+  }
+
+  verifyToken(token, options) {
+    return jwt.verify(token, verifyEmailSecret, options)
+  }
+
   async hashPassword(password) {
-    return await bcrypt.hash(password, saltRounds)
+    return await bcrypt.hash(password, BCRYPT_SALT_ROUNDS)
   }
 
   async comparePassword(data, encrypted) {

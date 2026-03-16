@@ -1,8 +1,10 @@
+const { DEFAULT_PAGE_SIZE } = require('../configs/constants')
+
 class PaginationService {
   apply(service) {
     service.paginate = async function (
       page = 1,
-      limit = 20,
+      limit = DEFAULT_PAGE_SIZE,
       findAllFunction,
       countFunction,
       conditions,

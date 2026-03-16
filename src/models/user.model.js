@@ -16,7 +16,7 @@ class User {
 
   async findOne(id) {
     const [rows] = await pool.execute(
-      'SELECT id, name, email FROM users WHERE id = ?',
+      'SELECT id, name, email, email_verified_at FROM users WHERE id = ?',
       [id],
     )
     return rows[0]
@@ -24,7 +24,7 @@ class User {
 
   async findByEmail(email) {
     const [rows] = await pool.execute(
-      'SELECT id, name, email, password FROM users WHERE email = ?',
+      'SELECT id, name, email, password, email_verified_at FROM users WHERE email = ?',
       [email],
     )
     return rows[0]
@@ -56,7 +56,7 @@ class User {
 
   async findByRefreshToken(token) {
     const [rows] = await pool.execute(
-      'SELECT id, name, email FROM users WHERE refresh_token = ? AND refresh_expires_at >= NOW() LIMIT 1',
+      'SELECT id, name, email, email_verified_at FROM users WHERE refresh_token = ? AND refresh_expires_at >= NOW() LIMIT 1',
       [token],
     )
     return rows[0]
@@ -66,6 +66,30 @@ class User {
     const [{ affectedRows }] = await pool.execute(
       'UPDATE users SET refresh_token = ?, refresh_expires_at = ? WHERE id = ?',
       [token, expire, id],
+    )
+    return affectedRows
+  }
+
+  async verifyEmail(id) {
+    const [{ affectedRows }] = await pool.execute(
+      'UPDATE users SET email_verified_at = NOW() WHERE id = ?',
+      [id],
+    )
+    return affectedRows
+  }
+
+  async findPasswordById(id) {
+    const [rows] = await pool.execute(
+      'SELECT password FROM users WHERE id = ?',
+      [id],
+    )
+    return rows[0]
+  }
+
+  async updatePassword(id, password) {
+    const [{ affectedRows }] = await pool.execute(
+      'UPDATE users SET password = ? WHERE id = ?',
+      [password, id],
     )
     return affectedRows
   }
