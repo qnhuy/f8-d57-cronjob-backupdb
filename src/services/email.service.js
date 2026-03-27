@@ -7,7 +7,7 @@ class EmailService {
   async sendVerifyEmail(user) {
     const verifyToken = authService.createToken({
       sub: user.id,
-      exp: Date.now() + TOKEN.EXPIRES,
+      exp: Math.floor(Date.now() / 1000) + TOKEN.EXPIRES / 1000,
     })
 
     const info = await transporter.sendMail({

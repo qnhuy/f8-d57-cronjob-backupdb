@@ -70,25 +70,31 @@ class AuthController {
 
   async verifyEmail(req, res) {
     const { token } = req.body
-    const payload = authService.verifyToken(token)
 
-    if (payload.exp < Date.now()) {
-      return res.error('Token expires')
+    try {
+      const payload = authService.verifyToken(token)
+
+      if (payload.exp < Date.now()) {
+        return res.error('Token expires')
+      }
+
+      const userId = payload.sub
+      const user = await userModel.findOne(userId)
+
+      if (user.email_verified_at) {
+        return res.error('Email is already verified', HTTP_CODE.FORBIDDEN)
+      }
+
+      await userModel.verifyEmail(userId)
+
+      res.success(null, 'Email verify successfully')
+    } catch (error) {
+      return res.error('Invalid or expired token', HTTP_CODE.BAD_REQUEST)
     }
-
-    const userId = payload.sub
-    const user = await userModel.findOne(userId)
-
-    if (user.email_verified_at) {
-      return res.error('Email is already verified', HTTP_CODE.FORBIDDEN)
-    }
-
-    await userModel.verifyEmail(userId)
-
-    res.success(null, 'Email verify successfully')
   }
 
   async resendVerifyEmail(req, res) {
+    const { user } = req
     if (user.email_verified_at) {
       return res.error('Email is already verified', HTTP_CODE.FORBIDDEN)
     }
@@ -132,6 +138,17 @@ class AuthController {
     )
     if (!isValid) {
       return res.error('Old password is incorrect', HTTP_CODE.BAD_REQUEST)
+    }
+
+    const isSamePassword = await authService.comparePassword(
+      newPassword,
+      currentPassword,
+    )
+    if (isSamePassword) {
+      return res.error(
+        'New password must be different from old password',
+        HTTP_CODE.BAD_REQUEST,
+      )
     }
 
     const encryptedPassword = await authService.hashPassword(newPassword)
