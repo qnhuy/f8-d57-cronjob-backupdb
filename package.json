@@ -2,8 +2,11 @@
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
+    "cron": "^4.4.0",
+    "date-fns": "^4.1.0",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
+    "googleapis": "^171.4.0",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.18.2",
     "nodemailer": "^8.0.2"
@@ -13,7 +16,8 @@
   "type": "commonjs",
   "scripts": {
     "dev": "node --watch server",
-    "queue": "node queue",
-    "start": "node server"
+    "start": "node server",
+    "queue": "node --watch queue",
+    "cron": "node --watch cronjob"
   }
 }

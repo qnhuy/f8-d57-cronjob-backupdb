@@ -1,4 +1,4 @@
-const { ERROR_MESSAGES, HTTP_CODE } = require('../configs/constants')
+const { ERR_MSG, HTTP_CODE } = require('../configs/constants')
 const conversationModel = require('../models/conversation.model')
 const messageModel = require('../models/message.model')
 const userModel = require('../models/user.model')
@@ -88,7 +88,7 @@ class ConversationController {
       return res.error('User not found', HTTP_CODE.BAD_REQUEST)
     }
 
-    const isAlreadyMember = await conversationModel.isUserMember(
+    const isAlreadyMember = await conversationModel.isMember(
       conversationId,
       user_id,
     )
@@ -117,7 +117,7 @@ class ConversationController {
     const conversationId = req.params.id
     const { user } = req
 
-    const isMember = await conversationModel.isUserMember(
+    const isMember = await conversationModel.isMember(
       conversationId,
       user.id,
     )
@@ -148,12 +148,12 @@ class ConversationController {
     const { page, limit } = req.query
     const { user } = req
 
-    const isMember = await conversationModel.isUserMember(
+    const isMember = await conversationModel.isMember(
       conversationId,
       user.id,
     )
     if (!isMember) {
-      return res.error(ERROR_MESSAGES.FORBIDDEN, HTTP_CODE.FORBIDDEN)
+      return res.error(ERR_MSG.FORBIDDEN, HTTP_CODE.FORBIDDEN)
     }
 
     const result = await conversationService.paginate(

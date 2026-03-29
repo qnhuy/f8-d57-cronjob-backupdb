@@ -7,6 +7,7 @@ class Queue {
     )
     return rows
   }
+
   async findOnePending() {
     const [rows] = await pool.execute(
       `SELECT * FROM queues WHERE status = "pending" LIMIT 1`,
@@ -21,7 +22,7 @@ class Queue {
 
   async findOne(id) {
     const [rows] = await pool.execute(
-      'SELECT id, name, email, email_verified_at FROM queues WHERE id = ?',
+      'SELECT id, type, payload, status FROM queues WHERE id = ?',
       [id],
     )
     return rows[0]

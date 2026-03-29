@@ -8,10 +8,10 @@ const { createRandomString } = require('../utils/string')
 class AuthService {
   async getTokenInfo(userId) {
     const accessToken = jwt.sign({ sub: userId }, authSecret, {
-      expiresIn: `${TOKEN.EXPIRES}ms`,
+      expiresIn: TOKEN.EXPIRES,
     })
     const refreshToken = createRandomString()
-    const refreshExpires = new Date(Date.now() + TOKEN.REFRESH_EXPIRES)
+    const refreshExpires = new Date(Date.now() + TOKEN.REFRESH_EXPIRES * 1000)
     await userModel.updateRefreshToken(userId, refreshToken, refreshExpires)
 
     return {
@@ -26,7 +26,11 @@ class AuthService {
     return jwt.sign(payload, verifyEmailSecret, options)
   }
 
-  verifyToken(token, options) {
+  verifyToken(token, options = {}) {
+    return jwt.verify(token, authSecret, options)
+  }
+
+  verifyEmailToken(token, options) {
     return jwt.verify(token, verifyEmailSecret, options)
   }
 

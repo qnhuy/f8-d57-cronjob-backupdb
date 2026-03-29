@@ -1,3 +1,4 @@
+const { format } = require('date-fns')
 const { ERR_MSG, HTTP_CODE } = require('../configs/constants')
 const revokedTokenModel = require('../models/revokedToken.model')
 const userModel = require('../models/user.model')
@@ -60,7 +61,9 @@ class AuthController {
       return res.error(ERR_MSG.UNAUTHORIZED, HTTP_CODE.UNAUTHORIZED)
     }
 
-    await revokedTokenModel.create(token)
+    const payload = authService.verifyToken(token)
+    const expiredAt = format(payload.exp, 'yyyy-MM-dd HH:mm:ss')
+    await revokedTokenModel.create(token, expiredAt)
     res.success(token)
   }
 
@@ -72,15 +75,13 @@ class AuthController {
     const { token } = req.body
 
     try {
-      const payload = authService.verifyToken(token)
-
-      if (payload.exp < Date.now()) {
+      const payload = authService.verifyEmailToken(token)
+      if (payload.exp <= Date.now() / 1000) {
         return res.error('Token expires')
       }
 
       const userId = payload.sub
       const user = await userModel.findOne(userId)
-
       if (user.email_verified_at) {
         return res.error('Email is already verified', HTTP_CODE.FORBIDDEN)
       }

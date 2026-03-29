@@ -14,6 +14,18 @@ class User {
     return rows[0].total
   }
 
+  async countNewUser() {
+    const date = new Date()
+    date.setDate(date.getDate() - 1)
+    const yesterday = date.toDateString().slice(0, 10)
+
+    const [rows] = await pool.execute(
+      'SELECT COUNT(*) as total FROM users WHERE created_at BETWEEN ? AND ?',
+      [`${yesterday} 00:00:00`, `${yesterday} 23:59:59`],
+    )
+    return rows[0].total
+  }
+
   async findOne(id) {
     const [rows] = await pool.execute(
       'SELECT id, name, email, email_verified_at FROM users WHERE id = ?',
@@ -36,14 +48,6 @@ class User {
       [`%${email}%`, excludeUserId],
     )
     return rows
-  }
-
-  async findByEmailAndPassword(email, password) {
-    const [rows] = await pool.execute(
-      'SELECT id, name, email, password FROM users WHERE email = ? AND password = ?',
-      [email, password],
-    )
-    return rows[0]
   }
 
   async create(email, password) {

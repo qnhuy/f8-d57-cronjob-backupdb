@@ -9,12 +9,19 @@ class RevokedToken {
     return rows?.length > 0
   }
 
-  async create(token) {
+  async create(token, expiredAt) {
     const [{ insertId }] = await pool.execute(
-      'INSERT INTO revoked_tokens (token) VALUES (?)',
-      [token],
+      'INSERT INTO revoked_tokens (token, expired_at) VALUES (?, ?)',
+      [token, expiredAt],
     )
     return insertId
+  }
+
+  async cleanOldTokens() {
+    const [{ affectedRows }] = await pool.execute(
+      'DELETE FROM revoked_tokens WHERE expired_at <= NOW()',
+    )
+    return affectedRows
   }
 }
 

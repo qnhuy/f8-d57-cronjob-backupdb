@@ -9,6 +9,7 @@ class PaginationService {
       countFunction,
       conditions,
     ) {
+      page = Math.max(1, parseInt(page) || 1)
       limit = limit < 1 ? 20 : Math.min(limit, 500)
       const offset = (page - 1) * limit
 

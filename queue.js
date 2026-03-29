@@ -22,7 +22,8 @@ async function run() {
         await taskHandler(payload)
 
         await queueModel.updateStatus(pendingJob.id, QUEUE_STATUS.COMPLETED)
-      } catch {
+      } catch (error) {
+        console.error(`Queue job ${pendingJob.id} failed:`, error)
         await queueModel.updateStatus(pendingJob.id, QUEUE_STATUS.FAILED)
       }
     }
