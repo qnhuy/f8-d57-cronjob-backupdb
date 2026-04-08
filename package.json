@@ -18,6 +18,6 @@
     "dev": "node --watch server",
     "start": "node server",
     "queue": "node --watch queue",
-    "cron": "node --watch cronjob"
+    "schedule": "node --watch schedule"
   }
 }

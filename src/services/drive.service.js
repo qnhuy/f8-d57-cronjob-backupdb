@@ -62,28 +62,33 @@ class DriveService {
   }
 
   createBackupFile() {
-    const outputFile = `./backup/${DB.NAME}-${new Date().toISOString().split('T')[0]}.sql`
-    const outputStream = fs.createWriteStream(outputFile)
-    const mysqldump = spawn('mysqldump', [
-      `-u${DB.USER}`,
-      `-p${DB.PASS}`,
-      `-P${DB.PORT}`,
-      `${DB.NAME}`,
-    ])
-    mysqldump.stdout.pipe(outputStream)
+    return new Promise((resolve, reject) => {
+      const outputFile = `./backup/${DB.NAME}-${new Date().toISOString().split('T')[0]}.sql`
+      const outputStream = fs.createWriteStream(outputFile)
+      const mysqldump = spawn('mysqldump', [
+        `-u${DB.USER}`,
+        `-p${DB.PASS}`,
+        `-P${DB.PORT}`,
+        `${DB.NAME}`,
+      ])
+      mysqldump.stdout.pipe(outputStream)
 
-    mysqldump.on('error', (error) => {
-      outputStream.end()
-      console.error(`mysqldump error: ${error.message}`)
-    })
+      mysqldump.on('error', (error) => {
+        outputStream.end()
+        console.error(`mysqldump error: ${error.message}`)
+        reject(error)
+      })
 
-    mysqldump.on('close', (code) => {
-      outputStream.end()
-      if (code === 0) {
-        console.log(`Backup successfully: ${outputFile}`)
-      } else {
-        fs.unlinkSync(outputFile)
-      }
+      mysqldump.on('close', (code) => {
+        outputStream.end()
+        if (code === 0) {
+          console.log(`Backup successfully: ${outputFile}`)
+          resolve(outputFile)
+        } else {
+          fs.unlinkSync(outputFile)
+          reject(new Error(`mysqldump exited with code ${code}`))
+        }
+      })
     })
   }
 

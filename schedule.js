@@ -1,0 +1,10 @@
+require('dotenv').config()
+require('./src/configs/database')
+const { CronJob } = require('cron')
+const backupDB = require('./src/schedule/backupDb')
+const cleanupExpiredTokens = require('./src/schedule/cleanupExpiredTokens')
+const dailyReport = require('./src/schedule/dailyReport')
+
+new CronJob('0 0 3 * * *', backupDB, null, true)
+new CronJob('0 0 1 * * *', cleanupExpiredTokens, null, true)
+// new CronJob('*/5 * * * * *', dailyReport, null, true)

@@ -21,6 +21,7 @@ class RevokedToken {
     const [{ affectedRows }] = await pool.execute(
       'DELETE FROM revoked_tokens WHERE expired_at <= NOW()',
     )
+    console.log(`Cleanup completed: ${affectedRows} expired tokens removed`)
     return affectedRows
   }
 }
